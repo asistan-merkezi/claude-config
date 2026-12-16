@@ -1,6 +1,6 @@
 ---
 name: brand-ui
-description: Marka kimliği ve UI tutarlılık standartları (renk paleti, tipografi, animasyon, yerleşim, arka plan, component görünümü, Türkçe arayüz dili). Kullanıcı arayüz tasarımı, tema/renk sistemi, landing page görünümü, dashboard tasarımı, animasyon, dark mode, component stili veya marka tutarlılığı istediğinde MUTLAKA bu skill'i kullan. "Tasarımı güzelleştir", "renkleri ayarla", "tema kur", "arayüzü düzenle", "landing tasarla", "animasyon ekle", "jenerik durmasın", "dashboard görünümü" gibi ifadeler geçtiğinde de kullan. Tailwind üzerinde semantik, tutarlı, jenerik olmayan profesyonel marka arayüzleri üretir.
+description: Marka kimliği ve UI tutarlılık standartları (renk paleti, tipografi, animasyon, yerleşim, arka plan, component görünümü, Türkçe arayüz dili). Kullanıcı arayüz tasarımı, tema/renk sistemi, landing page görünümü, dashboard tasarımı, animasyon, dark mode, component stili veya marka tutarlılığı istediğinde MUTLAKA bu skill'i kullan. "Tasarımı güzelleştir", "renkleri ayarla", "tema kur", "arayüzü düzenle", "landing tasarla", "animasyon ekle", "jenerik durmasın", "dashboard görünümü" gibi ifadeler geçtiğinde de kullan. Tailwind üzerinde semantik, tutarlı, jenerik olmayan profesyonel marka arayüzleri üretir. Hareketin güvenlik kuralları (hareket azaltma, yazdırma/PDF, dokunmatik hover, odak halkası, Türkçe büyük harf) arayuz-hareketi'ne tabidir.
 ---
 
 # Brand UI
@@ -24,7 +24,8 @@ success / warning / danger / info   # durum renkleri
 
 ## Tipografi
 
-- En fazla 2 font ailesi: başlık + gövde (tek aile de olur, ağırlıkla ayrışır). `next/font` ile yüklenir, Türkçe karakter desteği İLK kontroldür (ğ/ş/ı/İ örnek metinle bakılır).
+- En fazla 2 font ailesi: başlık + gövde (tek aile de olur, ağırlıkla ayrışır). Türkçe karakter desteği İLK kontroldür (ğ/ş/ı/İ örnek metinle bakılır).
+- Yükleme `next/font/local` ile, woff2 dosyaları repoda: derleme ve geliştirme sunucusu Google'a bağlı kalmaz, sunucu PDF'i aynı dosyaları gömer (`pdf-generation`). `next/font/google` yalnız projede zaten varsa kalır.
 - Ölçek disiplini: Tailwind'in hazır ölçeği kullanılır (`text-sm/base/lg/xl/2xl...`); keyfi `text-[17px]` değerleri YASAK. Sayfa başlığı, bölüm başlığı, gövde, yardımcı metin için sabit eşleme belirle ve her sayfada aynı kullan.
 - Gövde metni `text-base` altına düşmez (mobil okunabilirlik); yardımcı/etiket metinler `text-sm`, en küçük `text-xs` yalnızca rozet/damga.
 
@@ -37,7 +38,7 @@ success / warning / danger / info   # durum renkleri
 ## Component görünüm standartları
 
 - **Buton hiyerarşisi**: primary (dolu, marka rengi) / secondary (kenarlıklı) / ghost (çıplak) — sayfada TEK primary aksiyon. Yıkıcı işlemler danger renkli. Tüm butonlarda hover + focus-visible + disabled durumları tanımlı.
-- **Form**: her alanda label (placeholder label DEĞİLDİR), hata mesajı alanın hemen altında danger renginde, focus ring marka renginde. Zorunlu alan işareti tutarlı.
+- **Form**: her alanda label (placeholder label DEĞİLDİR), hata mesajı alanın hemen altında danger renginde, focus ring marka renginde ve açık/koyu zeminde en az 3:1 kontrastlı (ölçülür; shadcn `ring-ring/50` krem zeminde 1,92:1 kalır — `arayuz-hareketi` §2.8). Zorunlu alan işareti tutarlı.
 - **Tablo/liste**: başlık satırı ayrışık (zemin veya ağırlıkla), satır hover'ı, sayısal kolon sağa hizalı, boş durum tasarımı ("Henüz kayıt yok" + eylem önerisi) zorunlu.
 - **Durum görünümleri her ekranda**: loading (skeleton veya spinner), boş, hata. Bunlar tasarlanmadan ekran bitmiş sayılmaz.
 - Rozet/etiket renkleri anlam taşır ve projede tek sözlüğe bağlanır (ör. durum → renk eşlemesi tek dosyada).
@@ -47,16 +48,19 @@ success / warning / danger / info   # durum renkleri
 - Tüm UI metinleri Türkçe; ton CLAUDE.md'de tanımlı değilse "siz" ile net-kibar profesyonel.
 - Buton metinleri fiilli ve sonuç söyler: "Kaydet", "Teklif Oluştur" — "Tamam/Gönder" belirsizliği yerine.
 - Tarih/para/sayı formatları `Intl.*('tr-TR')` ile; elle string formatlanmaz.
+- **Büyük harf metnin kendisine yazılır:** "HASTA İŞLEMLERİ". `uppercase` sınıfı, `text-transform: uppercase` ve `@apply uppercase` kullanılmaz: html2canvas PDF'te "İŞLEMLERI" basar, kopyalanan metin küçük harf kalır. Veriden gelen metin `toLocaleUpperCase('tr-TR')` ile büyütülür (`arayuz-hareketi` §2.9; araç denetler).
 - Onay diyalogları sonucu açıkça söyler: "Bu kaydı silmek geri alınamaz. Silinsin mi?" + butonlar "Vazgeç / Sil".
 
 ## Animasyon
 
-- **İki katman**: basit durum geçişleri (hover, focus, renk/gölge) Tailwind `transition-*` ile; sıralı/orkestre edilmiş hareket (liste elemanlarının kademeli girişi, sayfa geçişi, layout değişimi) Framer Motion ile. Basit iş için Framer Motion yüklenmez.
+Hareketin desenleri, belirteçleri ve güvenlik kuralları **`arayuz-hareketi`**'ndedir; CSS'e animasyon/geçiş/dönüşüm eklenmeden önce o skill okunur ve `hareket-denetimi.mjs` çalıştırılır. Burada yalnız görünüm ilkeleri:
+
 - **Amaçsız animasyon yok**: her hareket bir şey anlatır — durum değişti, yeni içerik geldi, dikkat buraya. Süs olsun diye dönen/zıplayan öğe eklenmez.
-- Süre disiplini: mikro etkileşimler 150-200ms, giriş/çıkış 200-300ms, sahne geçişleri en fazla 400ms. Ease olarak `ease-out` (giriş) / `ease-in` (çıkış) varsayılan.
-- Hover'da tek özellik değişmez, ölçülü kombinasyon kullanılır (ör. hafif `translate-y` + gölge derinliği) — sadece renk değişen "cansız hover" yerine; ama `scale-110` gibi abartı da yok.
-- `prefers-reduced-motion` her zaman desteklenir: Framer Motion'da `useReducedMotion`, CSS'te `motion-reduce:` varyantı.
-- Layout kaymasına (CLS) yol açan animasyon yasak; giriş animasyonları `transform/opacity` üzerinde kalır.
+- Önce CSS (`transition`, `@keyframes`) ve küçük hook'lar; sıralı/orkestre hareket gerçekten CSS'le yapılamıyorsa Framer Motion (paket boyutu ölçülür; `MotionConfig reducedMotion="user"`). Basit iş için Framer Motion yüklenmez.
+- Süre ve eğri `arayuz-hareketi`'ndeki belirteçlerden gelir (mikro etkileşim 150–300 ms, sayfa/içerik girişi ≤ 450 ms, sayaç 350–450 ms); ekranlar arasında farklı süre/eğri uydurulmaz.
+- Hover'da tek özellik değişmez, ölçülü kombinasyon kullanılır (ör. birkaç piksel kalkış + gölge derinliği) — sadece renk değişen "cansız hover" yerine; ama `scale-110` gibi abartı da yok. Kalkışın kenar titremesi ve basınca küçülmenin tıklama alanı kuralları `arayuz-hareketi` §2.6–2.7'de.
+- Hareket azaltma tercihinde süsleyici hareket durur; "işlem sürüyor" göstergeleri (dönen simge, ilerleme çubuğu) DURMAZ — `motion-safe:animate-spin` / `motion-reduce:animate-none` kullanılmaz.
+- Layout kaymasına (CLS) yol açan animasyon yasak; giriş animasyonları `transform/opacity` üzerinde kalır. Yazdırma ve PDF'te hiçbir hareket olmaz.
 
 ## Anti-jenerik yerleşim
 
