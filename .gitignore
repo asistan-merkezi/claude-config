@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# ffmpeg-skill: dış proje (github.com/kajisho5/ffmpeg-skill, MIT, v3.10.1).
+# Diskte tam klon durur; repoda yalnızca skill'in çalışma çekirdeği izlenir.
+# Demo/docs/site/test/CI dosyaları bilerek dışarıda (~27 MB).
+skills/ffmpeg-skill/*
+!skills/ffmpeg-skill/SKILL.md
+!skills/ffmpeg-skill/LICENSE
+!skills/ffmpeg-skill/scripts/
+!skills/ffmpeg-skill/references/
+!skills/ffmpeg-skill/templates/
+!skills/ffmpeg-skill/mcp/
+!skills/ffmpeg-skill/bin/
