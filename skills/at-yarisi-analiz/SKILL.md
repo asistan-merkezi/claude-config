@@ -58,6 +58,14 @@ Sırayla, her adımda kaynağı belirterek:
      yükseltmesi, yükselen form, zemin uyumu) varsa **güçlü value**;
      destekleyici sinyal yoksa **zayıf value / izlenebilir** — kupona
      girmesi zorunlu değildir.
+   - **Kanıt şartı:** value bir hipotezdir, fırsat değil. Projenin CLAUDE.md'sindeki
+     value ölçümü piyasa favorisini geçmiyorsa (ya da ölçüm yoksa) aday "model ile
+     piyasa ayrışıyor" diye yazılır, olumlu etiket veya rozet almaz. Projenin value
+     tanımı bu skill'dekinden farklıysa ölçüm yalnızca kendi tanımı için geçerlidir;
+     hangisinin ölçüldüğü söylenir.
+   - **Ayrışmada varsayılan:** ölçüm, model piyasadan ayrıştığında favorinin daha
+     sık kazandığını gösteriyorsa bu açıkça yazılır; ayrışma modelin haklı olduğu
+     anlamına gelmez.
    - AGF sırası skordan belirgin iyi → "halk favorisi ama veride karşılığı
      zayıf" uyarısı.
    - AGF henüz oluşmamışsa (deklare aşaması) bu adım "AGF verisi henüz yok"
@@ -106,8 +114,9 @@ projenin config'inde tanımlıdır, aşağıdakiler varsayılandır.
 
 - **Piyasayla uyumlu:** motor 1.si ile AGF 1.si aynı at veya bir basamak fark.
 - **Sürprize açık:** AGF 1.si motorda 3. veya daha geride, ya da koşuda
-  nitelikli value adayı var. → value ayağı kupona girer, piyasa favorisi tek
-  başına taşınmaz.
+  nitelikli value adayı var. → ayak geniş tutulur, piyasa favorisi
+  ayakta kalır. Value adayı yalnızca Bölüm 1 madde 8'deki kanıt şartı
+  sağlanıyorsa eklenir.
 
 İki etiket birlikte yazılır ("Net koşu / sürprize açık"). AGF yoksa yalnız
 birinci eksen yazılır ve "piyasa ekseni AGF'siz değerlendirilemedi" denir.
@@ -132,8 +141,9 @@ Matematik her öneride açık gösterilir:
   "yine de güçlü" diye kapatılmaz; at ancak başka destekleyici sinyaller
   varsa "güçlü aday" olarak kullanılır.
 - **Sürpriz/value kriteri:** Bölüm 1 madde 8'deki nitelikli value tanımı
-  geçerlidir. Sürpriz ayağına 1-2 value adayı eklenir; "zayıf value" adayı
-  yalnızca bütçe elveriyorsa girer.
+  geçerlidir. Kanıt şartı sağlanmıyorsa kupona value adayı ÖNERİLMEZ;
+  kullanıcı özellikle isterse ölçülen getiri yanında yazılarak eklenir.
+  Sağlanıyorsa 1-2 aday eklenir, "zayıf value" yalnızca bütçe elveriyorsa girer.
 - **Bütçe ilkesi:** kullanıcı bütçe verdiyse kombinasyon o bütçeye göre
   kurulur; vermediyse dar/orta/geniş üç varyant sunulur.
 
@@ -160,6 +170,13 @@ Model "iyi mi kötü mü" sorusu bu kurallarla cevaplanır:
   ile ölçülür (bkz. scoring-engine). ROI yalnızca GERÇEK ödeme verisi
   (ganyan/plase tutarları) veritabanında varsa hesaplanır; tahmini ödemeyle
   ROI üretmek uydurmadır ve Bölüm 0'daki birinci kuralı ihlal eder.
+- **Koşu öncesi şartı:** canlı ölçüme yalnızca koşunun başlangıç saatinden
+  ÖNCE yazılmış tahminler girer; saati bilinmeyen koşu dışarıda bırakılır.
+  Kaçan koşu sonradan skorlanmaz (nihai AGF/pist bilgisi sızar), tahminsiz
+  kalan koşu oranı isabetle birlikte raporlanır.
+- **Payda disiplini:** jokey/at/sahip/antrenör yüzdeleri yalnızca sonuçlanmış
+  koşulardan hesaplanır. Program satırları koşudan önce yazıldığı için derecesi
+  boş kayıt "kaybetti" sayılmaz; sonuçlanmış koşuda bitiremeyen at paydada kalır.
 - **Versiyon ayrımı:** farklı veri anı veya farklı ağırlıkla üretilen
   tahminler ayrı model versiyonu olarak izlenir; sonraki tahmin öncekini
   ezerek ölçüm geçmişini yok etmez.

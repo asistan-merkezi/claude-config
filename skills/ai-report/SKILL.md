@@ -22,7 +22,12 @@ veri hazırlama (kod) → prompt şablonu + veri → API çağrısı → çıkt�
 - Python varsayılan (`anthropic` SDK); Next.js tarafında gerekiyorsa route handler'da aynı desen.
 - API key env'den (`ANTHROPIC_API_KEY`); istemci tarafına ASLA sızmaz.
 - Model seçimi: rutin rapor/yorum işlerinde maliyet-etkin güncel model (Sonnet sınıfı); model adı config'te tutulur, koda gömülmez — model değişimi tek satır olmalı.
-- Rapor üretimi pipeline'ın SON adımıdır; LLM hatası veri işini düşürmez (yorum üretilemezse rapor "yorumsuz" gönderilir veya atlanır, loglanır).
+- Rapor üretimi pipeline'ın SON adımıdır; LLM hatası yazılmış veriyi geri almaz ve önceki adımları bozmaz (yorum üretilemezse rapor "yorumsuz" gönderilir veya atlanır).
+- **Veri işini düşürmemek, hatayı gizlemek değildir.** Yalnızca log'a yazılan hata aylarca fark edilmeyebilir:
+  - Kimlik/yetki/bakiye hatası (geçersiz anahtar, 401/403) kalıcıdır: ilk çağrıda dur, kalan kayıtları deneme, hangi ayarın yenileneceğini söyleyen mesajla sıfır olmayan çıkış kodu dön.
+  - Geçici hata (429, 5xx, bağlantı) üstel beklemeyle en fazla 3 kez denenir.
+  - Tek kaydın hatası döngüyü durdurmaz ama sayılır; iş sonunda hatalı > 0 ise çıkış kodu sıfır olmaz.
+  - Üretilmesi beklenen kayıt varken 0 yorum üretildiyse iş "başarılı" bitmez.
 
 ## Prompt şablonu standartları
 
@@ -46,7 +51,9 @@ Tek konuya birden çok bakış açısı istendiğinde (ör. makro analist + tekn
 
 ## Çıktı doğrulama (zorunlu katman)
 
-LLM çıktısı doğrulanmadan kullanıcıya/kanala GİTMEZ:
+LLM çıktısı doğrulanmadan kullanıcıya/kanala GİTMEZ. Kuralın prompt'ta yazması doğrulama sayılmaz; kontrol, kayıttan önce çalışan ayrı bir fonksiyondur ve testi vardır. Otomatik yayın açıksa (insan onayı yoksa) bu katman olmadan yayın yapılmaz:
+
+- **Bitiş nedeni**: `stop_reason` `max_tokens` ise metin yarım kalmıştır, `refusal` ise yorum yoktur; ikisi de yayınlanmaz.
 
 - **Yapı kontrolü**: JSON istendiyse parse edilir (markdown çit temizliği ile); beklenen alanlar/bölümler var mı kontrol edilir. Bozuksa 1 kez yeniden dene, yine bozuksa "yorumsuz" moda düş.
 - **İçerik kontrolü** (basit kod kuralları): yasak ifade taraması (tavsiye kalıpları vb.), uzunluk sınırı, zorunlu uyarı metninin varlığı. Kural ihlalinde çıktı kullanılmaz.
@@ -56,6 +63,7 @@ LLM çıktısı doğrulanmadan kullanıcıya/kanala GİTMEZ:
 
 - Girdi veriyi buda: LLM'e ham tablo dökme; yorum için gereken özet/öne çıkan satırları gönder. Token = para.
 - Her çağrının model, token sayıları ve maliyeti loglanır; günlük zamanlanmış işlerde aylık maliyet tahmini baştan hesaplanıp kullanıcıya söylenir.
+- Zamanlanmış iş aynı gün birden çok kez çalışabilir: üretmeden önce kaydın bu prompt sürümüyle zaten var olup olmadığına bakılır, varsa atlanır (`--yeniden` ile zorlanır).
 - Aynı veriyle tekrar üretim (retry hariç) yapılmaz; üretilen rapor veritabanına kaydedilir (tarih, prompt sürümü, model, çıktı) — hem arşiv hem tekrar-kullanım.
 
 ## Çıktı formatı

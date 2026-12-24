@@ -37,6 +37,7 @@ Pipeline'ın HER çalışması güvenle tekrarlanabilir olmalı; aynı veri iki 
 - **Retry**: ağ istekleri exponential backoff ile 3 deneme (ör. 2s → 4s → 8s). 4xx'te retry etme (istek hatalı), 5xx ve timeout'ta et.
 - **Rate limit / nezaket**: istekler arası bekleme koy (kaynağa göre 0.5-2s), `User-Agent` belirt, robots.txt'e ve site kullanım şartlarına uy. Paralel istek sayısını sınırla.
 - **Kısmi başarı**: bir kaydın hatası tüm işi düşürmemeli — hatalı kaydı logla, sayacı artır, devam et. İş sonunda özet: `islenen=120 basarili=118 hatali=2`.
+- **Çıkış kodu gerçeği söyler**: `hatali > 0`, beklenen kaynağın bir bölümü eksik ya da kayıt beklenirken 0 kayıt varsa script sıfır olmayan kodla biter; yazılan veri kalır, iş "failed" görünür. Beklenen kapsam mümkünse ikinci bir kaynaktan doğrulanır. Sonraki adım elde olan veriyle çalışabiliyorsa workflow'da `if: ${{ !cancelled() }}` ile sürdürülür, `continue-on-error` ile hata gizlenmez.
 - **Şema değişikliği tespiti**: parser beklenen alanı bulamazsa sessizce None yazma; uyarı logla (kaynak site değişmiş olabilir) ve hatalı sayısını artır.
 - **Zaman dilimi**: tarihleri UTC'de sakla (`timestamptz`), gösterimde yerelleştir. Kaynak saat dilimini parse ederken açıkça belirt; örtük yerel saat varsayımı yapma.
 
@@ -53,9 +54,15 @@ Pipeline'ın HER çalışması güvenle tekrarlanabilir olmalı; aynı veri iki 
 
 ## Zamanlanmış çalıştırma (GitHub Actions deseni)
 
-- Workflow: `schedule` cron (UTC!) + `workflow_dispatch` (elle tetikleme her zaman açık olsun). GitHub, public repolarda 60 gün hareketsizlikten sonra zamanlanmış workflow'ları kendiliğinden devre dışı bırakır; `schedule` tetikleri yoğun saatlerde dakikalarca gecikebilir — kesin saat gerektiren iş için uygun değildir, idempotent yazıldığı için gecikme zararsız olmalıdır. Saat dilimi hesabı: tarih-saat-donem.
+- Workflow: `schedule` cron (UTC!) + `workflow_dispatch` (elle tetikleme her zaman açık olsun). GitHub, public repolarda 60 gün hareketsizlikten sonra zamanlanmış workflow'ları kendiliğinden devre dışı bırakır; `schedule` tetikleri saatlerce gecikebilir, yoğunlukta hiç çalışmayabilir. Saat dilimi hesabı: tarih-saat-donem.
+- **Son saati olan işler** (bir olaydan ÖNCE bitmesi gereken tahmin, hatırlatma, rapor): idempotentlik tek başına yetmez, geç kalan iş değerini yitirir. Bu işlerde:
+  1. Asıl tetik daha dakik bir zamanlayıcıdan `workflow_dispatch` ile gelir (planın saat hassasiyeti güncel dokümandan doğrulanır); `schedule` yedektir.
+  2. Son saatten önceye yayılmış birden çok deneme konur, dakikalar yuvarlak seçilmez (saat başı en yoğun andır).
+  3. Tamamlanan kayıt sonraki denemede atlanır; aynı anda iki çalışma `concurrency` ile engellenir.
+  4. Son saati geçmiş kayıt işlenmez, sayılıp loglanır; kaçan kayıt sonradan bilgi sızdırarak doldurulmaz.
+  5. Planlanan ve fiili başlangıç farkı ile kaçan kayıt oranı düzenli ölçülür.
 - Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ve kaynak API anahtarları repo secrets'ta; workflow env üzerinden geçirilir.
-- Adımlar: checkout → Python kurulum → `pip install -r requirements.txt` → script. Timeout belirle (`timeout-minutes`), takılı iş dakikaları yemesin.
+- Adımlar: checkout → Python kurulum → `pip install -r requirements.txt` → script. Timeout belirle (`timeout-minutes`), takılı iş dakikaları yemesin. `permissions: contents: read` ver; `workflow_dispatch` girdisini `run:` içine doğrudan `${{ }}` ile gömme, `env` üzerinden al ve biçimini doğrula.
 
 ## Çıktı formatı
 
